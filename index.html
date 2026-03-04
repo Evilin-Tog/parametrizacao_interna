@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Bases | Portal Corporativo</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS: Design System Moderno --- */
+        :root {
+            --primary: #2563eb;       /* Azul Real */
+            --primary-dark: #1e40af;
+            --secondary: #64748b;     /* Slate Gray */
+            --bg-body: #f1f5f9;       /* Fundo Cinza Claro */
+            --bg-card: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --radius: 8px;
+            --success-bg: #dcfce7; --success-text: #166534;
+            --danger-bg: #fee2e2;  --danger-text: #991b1b;
+            --warning-bg: #fef3c7; --warning-text: #92400e;
+        }
+
+        * { box-sizing: border-box; outline: none; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        .container { max-width: 1400px; margin: 40px auto; padding: 0 20px; }
+
+        /* HEADER & BOTÕES */
+        header {
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h2 { font-size: 1.5rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 10px; }
+        
+        .btn-group { display: flex; gap: 10px; }
+
+        .btn-new {
+            background-color: var(--primary); color: white; padding: 10px 20px;
+            border-radius: 6px; border: none; font-weight: 600; cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); transition: 0.2s;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .btn-new:hover { background-color: var(--primary-dark); transform: translateY(-1px); }
+
+        .btn-manager {
+            background-color: #0f172a; color: white; padding: 10px 20px;
+            border-radius: 6px; border: none; font-weight: 600; cursor: pointer;
+            display: flex; align-items: center; gap: 8px; transition: 0.2s;
+        }
+        .btn-manager:hover { background-color: #334155; }
+        
+        .btn-search {
+            background-color: var(--secondary); color: white; padding: 10px 15px;
+            border-radius: 6px; border: none; font-weight: 600; cursor: pointer;
+            transition: 0.2s; white-space: nowrap;
+        }
+        .btn-search:hover { background-color: #475569; }
+
+        /* CARDS & TABELA */
+        .card {
+            background: var(--bg-card); border-radius: var(--radius);
+            box-shadow: 0 1px 3px 0 rgba(0,0,0,0.1); border: 1px solid var(--border);
+            padding: 24px; margin-bottom: 24px;
+        }
+
+        .search-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--secondary); margin-bottom: 6px; }
+        input, select, textarea {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px;
+            font-family: 'Inter', sans-serif; font-size: 0.95rem; background-color: #fff;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        
+        /* Estilo visual forte para campos somente leitura (dados integrados) */
+        input:read-only { background-color: #f8fafc; color: #64748b; cursor: not-allowed; border-color: #e2e8f0; }
+
+        .table-container { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); background: white; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background-color: #f8fafc; color: var(--secondary); font-weight: 600; padding: 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.8rem; text-transform: uppercase; }
+        td { padding: 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tr:hover { background-color: #f8fafc; }
+
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: inline-block;}
+        .badge-ativo { background-color: var(--success-bg); color: var(--success-text); }
+        .badge-inativo { background-color: var(--danger-bg); color: var(--danger-text); }
+        .badge-pendente { background-color: var(--warning-bg); color: var(--warning-text); }
+
+        .btn-edit { background: white; border: 1px solid var(--border); padding: 6px 12px; border-radius: 4px; cursor: pointer; transition: 0.2s; }
+        .btn-edit:hover { border-color: var(--primary); color: var(--primary); }
+        
+        /* Botão Analisar (Gestor) */
+        .btn-analyze { background: var(--warning-bg); border: 1px solid #fcd34d; color: var(--warning-text); padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: 600; }
+        .btn-analyze:hover { background: #fcd34d; }
+        .btn-download { background: #f1f5f9; border: 1px solid var(--border); padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;}
+        .btn-download:hover { background: #e2e8f0; }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 1000;
+            justify-content: center; align-items: flex-start; padding-top: 40px; overflow-y: auto;
+        }
+        .modal-content {
+            background: white; width: 95%; max-width: 1100px; border-radius: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column;
+            margin-bottom: 40px; animation: slideDown 0.3s ease-out;
+        }
+        @keyframes slideDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .modal-header { padding: 20px 30px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { margin: 0; font-size: 1.25rem; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--secondary); }
+
+        /* TABS */
+        .tabs-container { padding: 0 30px; border-bottom: 1px solid var(--border); display: flex; gap: 20px; background: #fcfcfc; }
+        .tab-btn { background: none; border: none; padding: 16px 0; color: var(--secondary); font-weight: 500; cursor: pointer; position: relative; }
+        .tab-btn.active { color: var(--primary); font-weight: 600; }
+        .tab-btn.active::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 2px; background: var(--primary); }
+
+        .modal-body { padding: 30px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* FORM GRIDS */
+        .section-label { grid-column: 1 / -1; font-size: 0.85rem; text-transform: uppercase; color: var(--secondary); margin: 25px 0 15px 0; border-bottom: 1px solid var(--border); padding-bottom: 5px; letter-spacing: 0.5px; font-weight: 700;}
+        .form-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 900px) { .form-grid-4, .form-grid-3 { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 600px) { .form-grid-4, .form-grid-3, .form-grid-2 { grid-template-columns: 1fr; } }
+
+        .alert-box { background: #fffbeb; border-left: 4px solid #f59e0b; color: #b45309; padding: 15px; border-radius: 4px; margin-bottom: 20px; }
+        .info-box { background: #eff6ff; border-left: 4px solid #3b82f6; color: #1e3a8a; padding: 15px; border-radius: 4px; margin-bottom: 20px; font-size: 0.9rem;}
+        
+        .history-table { width: 100%; font-size: 0.9rem; }
+        .history-table td { padding: 12px; border-bottom: 1px solid #f1f5f9; }
+
+        .btn-save { background-color: var(--primary); color: white; padding: 10px 25px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-save:hover { background-color: var(--primary-dark); }
+
+        /* --- ESTILOS DA TELA DE APROVAÇÃO --- */
+        .comparison-table { width: 100%; border: 1px solid var(--border); margin-bottom: 20px; }
+        .comparison-table th { background: #f1f5f9; padding: 10px; text-align: left; }
+        .comparison-table td { padding: 10px; border-top: 1px solid var(--border); }
+        .val-old { color: var(--danger-text); text-decoration: line-through; font-size: 0.9em; margin-right: 8px; }
+        .val-new { color: var(--success-text); font-weight: 700; }
+        
+        .approval-actions { display: flex; gap: 15px; justify-content: flex-end; margin-top: 20px; border-top: 1px solid var(--border); padding-top: 20px; }
+        
+        .btn-approve { background: var(--success-bg); color: var(--success-text); border: 1px solid #bbf7d0; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+        .btn-approve:hover { background: #86efac; }
+
+        .btn-reject { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #fecaca; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+        .btn-reject:hover { background: #fca5a5; }
+
+        .rejection-area { display: none; margin-top: 20px; background: #fff1f2; padding: 20px; border-radius: 8px; border: 1px solid #fda4af; animation: fadeIn 0.3s; }
+        .rejection-area label { color: #991b1b; font-weight: 700; display: block; margin-bottom: 8px; }
+        .rejection-area textarea { border-color: #fda4af; }
+        
+        .file-upload-wrapper { border: 2px dashed var(--border); padding: 30px; text-align: center; border-radius: var(--radius); background: #f8fafc; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h2> Painel de Gestão de Parceiros</h2>
+        <div class="btn-group">
+            <button class="btn-manager" onclick="toggleManagerMode()">
+                <span>★</span> Área do Gestor (Aprovações)
+            </button>
+            <button class="btn-new" onclick="openNewModal()">
+                <span>+</span> Nova Base
+            </button>
+        </div>
+    </header>
+
+    <div class="card">
+        <div class="search-grid">
+            <div class="input-group">
+                <label>Cód. SIL / ID da Pessoa</label>
+                <input type="text" id="filterId" placeholder="Pesquisar..." onkeyup="filterTable()">
+            </div>
+            <div class="input-group">
+                <label>CNPJ</label>
+                <input type="text" id="filterCnpj" placeholder="00.000..." onkeyup="filterTable()">
+            </div>
+            <div class="input-group">
+                <label>Nome ou Razão Social</label>
+                <input type="text" id="filterNome" placeholder="Pesquisar nome..." onkeyup="filterTable()">
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table id="basesTable">
+            <thead>
+                <tr>
+                    <th>Cód. SIL</th>
+                    <th>Nome Base</th>
+                    <th>CNPJ</th>
+                    <th>Cidade / UF</th>
+                    <th>Status</th>
+                    <th>Aprovação</th> <th style="text-align: right;">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal-overlay" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Editar Cadastro</h3>
+            <button class="close-btn" onclick="closeModal('editModal')">&times;</button>
+        </div>
+
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab('tab-dados')">Dados Cadastrais</button>
+            <button class="tab-btn" onclick="switchTab('tab-params')">Parâmetros de Negociação</button>
+            <button class="tab-btn" onclick="switchTab('tab-anexos')">Anexos</button>
+            <button class="tab-btn" onclick="switchTab('tab-hist')">Histórico</button>
+        </div>
+
+        <div class="modal-body">
+            
+            <div id="tab-dados" class="tab-content active">
+                <div class="info-box">
+                    <strong>Integração Ativa:</strong> O cadastro fiscal principal deve ser realizado no módulo "Cadastro de Pessoas". Informe o ID para buscar os dados.
+                </div>
+                
+                <div class="form-grid-2">
+                    <div class="input-group">
+                        <label>Cód. SIL (ID do Cadastro Central)</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="inp_sil" placeholder="Ex: 5173015">
+                            <button class="btn-search" id="btnBuscar" onclick="buscarPessoaCentral()">Buscar ID</button>
+                        </div>
+                    </div>
+                    <div class="input-group"><label>Status da Base</label><select id="inp_status"><option value="ATIVO">ATIVO</option><option value="INATIVO">INATIVO</option></select></div>
+                </div>
+                
+                <div class="section-label">Identificação Fiscal (Somente Leitura)</div>
+                <div class="form-grid-2">
+                    <div class="input-group"><label>Razão Social</label><input type="text" id="inp_razao" readonly placeholder="Busque o ID primeiro..."></div>
+                    <div class="input-group"><label>Nome Sistema</label><input type="text" id="inp_nome" readonly placeholder="Busque o ID primeiro..."></div>
+                    <div class="input-group"><label>CNPJ</label><input type="text" id="inp_cnpj" readonly placeholder="Busque o ID primeiro..."></div>
+                    <div class="input-group">
+                        <label>Email Faturamento (até 05 e-mails, separados por vírgula)</label>
+                        <input type="text" id="inp_email" placeholder="email1@empresa.com, email2@...">
+                    </div>
+                </div>
+
+                <div class="section-label">Endereço </div>
+                <div class="form-grid-4">
+                    <div class="input-group"><label>CEP</label><input type="text" id="inp_cep" readonly></div>
+                    <div class="input-group" style="grid-column: span 2;"><label>Logradouro</label><input type="text" id="inp_logradouro" readonly></div>
+                    <div class="input-group"><label>Número</label><input type="text" id="inp_numero" readonly></div>
+                    
+                    <div class="input-group"><label>Complemento</label><input type="text" id="inp_complemento" readonly></div>
+                    <div class="input-group"><label>Bairro</label><input type="text" id="inp_bairro" readonly></div>
+                    <div class="input-group"><label>Cidade</label><input type="text" id="inp_cidade" readonly></div>
+                    <div class="input-group"><label>UF</label><input type="text" id="inp_uf" readonly></div>
+                    
+                    <div class="input-group"><label>Região</label><input type="text" id="inp_regiao" readonly></div>
+                </div>
+            </div>
+
+            <div id="tab-params" class="tab-content">
+                <div class="alert-box">
+                    <strong>Nota:</strong> Qualquer alteração aqui exigirá aprovação do Gestor da Área.
+                </div>
+
+                <div class="form-grid-3">
+                    <div class="input-group"><label>FAT EXP (m³)</label><select id="inp_fatexp"><option value="NAO">NÃO</option><option value="SIM">SIM</option></select></div>
+                    <div class="input-group"><label>Dia Pagto</label><input type="number" id="inp_diapag"></div>
+                    <div class="input-group"><label>Vigência Contrato</label><input type="date" id="inp_vigencia"></div>
+                </div>
+                <div class="form-grid-3">
+                    <div class="input-group"><label>PCAN (Cancelado)</label><select id="inp_pcan"><option value="NAO">NÃO</option><option value="SIM">SIM</option></select></div>
+                    <div class="input-group"><label>QNF (NF Gerada)</label><select id="inp_qnf"><option value="NAO">NÃO</option><option value="SIM">SIM</option></select></div>
+                </div>
+
+                <div class="section-label">Regras de Negócio</div>
+                <div class="form-grid-4">
+                    <div class="input-group"><label>Tipo (Cobrança)</label><select id="sel_tipo"></select></div>
+                    <div class="input-group"><label>Fator Base</label><select id="sel_fator"></select></div>
+                    <div class="input-group"><label>Prazo Pagamento</label><select id="sel_prazo"></select></div>
+                    <div class="input-group"><label>Método de Medição</label><select id="sel_medicao"></select></div>
+                </div>
+
+                <div class="section-label">Impostos & Recursos</div>
+                <div class="form-grid-4">
+                    <div class="input-group">
+                        <label>Ad Valorem (%)</label>
+                        <input type="number" step="0.01" id="inp_adv" placeholder="0.00">
+                    </div>
+                    <div class="input-group">
+                        <label>ISS (%)</label>
+                        <input type="number" step="0.01" id="inp_iss" placeholder="0.00">
+                    </div>
+                    <div class="input-group">
+                        <label>Recurso Dedicado</label>
+                        <select id="sel_rec_dedicado">
+                            <option value="">Selecione...</option>
+                            <option value="SIM">SIM</option>
+                            <option value="NAO">NÃO</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section-label">Tabela de Valores (R$)</div>
+                <div class="form-grid-4">
+                    <div class="input-group"><label>Valor Mínimo</label><input type="number" step="0.01" id="inp_minimo"></div>
+                    <div class="input-group">
+                        <label style="color:var(--primary-dark)">Valor Teto</label>
+                        <input type="number" step="0.01" id="inp_val_teto">
+                    </div>
+                    <div class="input-group"><label>Franquia</label><input type="number" step="0.01" id="inp_val_franquia"></div>
+                    <div class="input-group"><label>m³ Armazenagem</label><input type="number" step="0.01" id="inp_val_m3"></div>
+                    <div class="input-group"><label>Valor Pallet</label><input type="number" step="0.01" id="inp_val_pallet"></div>
+                    
+                    <div class="input-group"><label>Fat. Pico Pallet</label><input type="number" step="0.001" id="inp_fat_pico_pal"></div>
+                    <div class="input-group"><label>Fat. m³ Pico</label><input type="number" step="0.001" id="inp_fat_m3_pico"></div>
+                    <div class="input-group"><label>m³ Entrada</label><input type="number" step="0.01" id="inp_m3_ent"></div>
+                    <div class="input-group"><label>m³ Saída</label><input type="number" step="0.01" id="inp_m3_sai"></div>
+                </div>
+
+                <div class="input-group" style="margin-top: 20px;">
+                    <label>Observações</label>
+                    <textarea id="inp_obs" rows="3"></textarea>
+                </div>
+            </div>
+
+            <div id="tab-anexos" class="tab-content">
+                <div class="section-label">Documentação e Contratos</div>
+                
+                <div class="file-upload-wrapper">
+                    <input type="file" id="inp_arquivo" style="display:none;" multiple>
+                    <button class="btn-search" onclick="document.getElementById('inp_arquivo').click()">Selecionar Arquivo</button>
+                    <p style="color: var(--secondary); margin-top: 10px; font-size: 0.85rem;">Formatos aceitos: PDF, JPG, PNG (Max. 5MB)</p>
+                </div>
+
+                <table class="history-table">
+                    <thead><tr><th>Nome do Arquivo</th><th>Data de Envio</th><th>Ações</th></tr></thead>
+                    <tbody id="anexosList">
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="tab-hist" class="tab-content">
+                <table class="history-table">
+                    <thead><tr><th>Data</th><th>Usuário</th><th>Campo</th><th>Antigo</th><th>Novo</th></tr></thead>
+                    <tbody id="historyList"></tbody>
+                </table>
+            </div>
+            
+            <div style="margin-top: 30px; display: flex; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 20px;">
+                <button class="btn-save" onclick="requestApproval()">Salvar & Enviar para Aprovação</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="approvalModal">
+    <div class="modal-content" style="max-width: 800px;">
+        <div class="modal-header" style="background: #fff7ed; border-bottom: 1px solid #fed7aa;">
+            <h3 style="color: #9a3412;">Análise de Alteração</h3>
+            <button class="close-btn" onclick="closeModal('approvalModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p style="margin-bottom: 20px; color: var(--secondary);">Revise as alterações solicitadas abaixo. Se rejeitar, o preenchimento do motivo é obrigatório.</p>
+            
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Campo Alterado</th>
+                        <th>Valor Atual</th>
+                        <th>Valor Proposto</th>
+                    </tr>
+                </thead>
+                <tbody id="approvalChangesList">
+                </tbody>
+            </table>
+
+            <div id="rejectionContainer" class="rejection-area">
+                <label>Motivo da Reprovação (Obrigatório):</label>
+                <textarea id="rejectReason" rows="3" placeholder="Descreva por que esta alteração não pode ser aceita..."></textarea>
+                <div style="text-align: right; margin-top: 10px;">
+                    <button class="btn-edit" onclick="cancelReject()">Cancelar</button>
+                    <button class="btn-reject" onclick="confirmRejectionAction()">Confirmar Reprovação</button>
+                </div>
+            </div>
+
+            <div class="approval-actions" id="mainApprovalButtons">
+                <button class="btn-reject" onclick="startRejectFlow()">Reprovar Solicitação</button>
+                <button class="btn-approve" onclick="confirmApprovalAction()">Aprovar Alterações</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- OPÇÕES DE SELECT ---
+    const dropdownOptions = {
+        tipo: ["Selecione...", "Pico - Franquia", "Franquia + movimentação", "Movimentação"],
+        fator: ["Selecione...", "m3", "pallet"],
+        prazo: ["Selecione...", "30+15", "30+45", "30+90"],
+        medicao: ["Selecione...", "Média", "Pico"]
+    };
+
+    // --- MOCK DA API DE PESSOAS (Cadastro Central) ---
+    // Atualizado com Endereço Completo
+    const pessoasDatabase = {
+        "999888": { razao: "LOGISTICA NORDESTE LTDA", nome: "LOG NORDESTE", cnpj: "13.553.898/0001-77", cep: "71225-541", logradouro: "STRC TR 4 CJ A", numero: "03", complemento: "Sala 1", bairro: "Boa Viagem", cidade: "RECIFE", uf: "PE", regiao: "NORDESTE" },
+        "123456": { razao: "SUL TRANS E LOG S/A", nome: "SUL LOGISTICA", cnpj: "99.888.777/0001-22", cep: "90000-000", logradouro: "Rua das Flores", numero: "250", complemento: "Galpão 3", bairro: "Centro", cidade: "PORTO ALEGRE", uf: "RS", regiao: "SUL" },
+        "5173015": { razao: "BASE BRASILIA FLX", nome: "BASE BRASILIA FLX", cnpj: "12.345.678/0001-90", cep: "70000-000", logradouro: "Setor de Cargas", numero: "S/N", complemento: "Lote 4", bairro: "Zona Industrial", cidade: "BRASILIA", uf: "DF", regiao: "CENTRO-OESTE" }
+    };
+
+    // --- DADOS INICIAIS DA GESTÃO DE BASES (Mock) ---
+    let basesData = [
+        { 
+            sil: "5173015", cnpj: "12.345.678/0001-90", razao: "FLX LOGISTICA E DISTRIBUICAO LTDA", nome: "BASE BRASILIA FLX", 
+            cep: "70000-000", logradouro: "Setor de Cargas", numero: "S/N", complemento: "Lote 4", bairro: "Zona Industrial", cidade: "BRASILIA", uf: "DF", regiao: "CENTRO-OESTE", 
+            status: "ATIVO", email: "financeiro@flx.com.br",
+            approval_status: "APPROVED",
+            pending_changes: null,
+            params: { 
+                tipo: "Movimentação", fator: "m3", prazo: "30+15", medicao: "Média", 
+                minimo: 1000, val_teto: 15000, adv: 0.10, iss: 5.0, rec_dedicado: "SIM"
+            },
+            anexos: [
+                { nome: "Contrato_Prestacao_Servico_v1.pdf", data: "10/10/2023 14:30" }
+            ],
+            history: []
+        }
+    ];
+
+    let currentEditingSil = null; 
+    let managerMode = false; 
+
+    window.onload = () => { renderTable(); initDropdowns(); };
+
+    function initDropdowns() {
+        fillSelect('sel_tipo', dropdownOptions.tipo);
+        fillSelect('sel_fator', dropdownOptions.fator);
+        fillSelect('sel_prazo', dropdownOptions.prazo);
+        fillSelect('sel_medicao', dropdownOptions.medicao);
+    }
+    
+    function fillSelect(id, list) {
+        const sel = document.getElementById(id); sel.innerHTML = "";
+        list.forEach(o => { let op = document.createElement("option"); op.value = o; op.text = o; sel.appendChild(op); });
+    }
+
+    // --- FUNÇÃO: BUSCAR DADOS DA PESSOA ---
+    function buscarPessoaCentral() {
+        const id = document.getElementById("inp_sil").value.trim();
+        if(!id) {
+            alert("Por favor, informe o Cód. SIL (ID) primeiro.");
+            return;
+        }
+
+        const pessoa = pessoasDatabase[id];
+        if (pessoa) {
+            setVal("inp_razao", pessoa.razao);
+            setVal("inp_nome", pessoa.nome);
+            setVal("inp_cnpj", pessoa.cnpj);
+            setVal("inp_cep", pessoa.cep);
+            setVal("inp_logradouro", pessoa.logradouro);
+            setVal("inp_numero", pessoa.numero);
+            setVal("inp_complemento", pessoa.complemento);
+            setVal("inp_bairro", pessoa.bairro);
+            setVal("inp_cidade", pessoa.cidade);
+            setVal("inp_uf", pessoa.uf);
+            setVal("inp_regiao", pessoa.regiao);
+            
+            document.getElementById("btnBuscar").style.background = "var(--success-text)";
+            document.getElementById("btnBuscar").innerText = "✓ Encontrado";
+            setTimeout(() => {
+                document.getElementById("btnBuscar").style.background = "var(--secondary)";
+                document.getElementById("btnBuscar").innerText = "Buscar ID";
+            }, 2000);
+        } else {
+            alert("Cadastro não encontrado no módulo de Pessoas. Verifique se o ID está correto ou cadastre a pessoa primeiro.");
+            const fieldsToClear = ["inp_razao", "inp_nome", "inp_cnpj", "inp_cep", "inp_logradouro", "inp_numero", "inp_complemento", "inp_bairro", "inp_cidade", "inp_uf", "inp_regiao"];
+            fieldsToClear.forEach(f => setVal(f, ""));
+        }
+    }
+
+    // --- RENDERIZAÇÃO DA TABELA PRINCIPAL ---
+    function renderTable(data = basesData) {
+        const tbody = document.querySelector("#basesTable tbody"); tbody.innerHTML = "";
+        if(data.length === 0) { tbody.innerHTML = "<tr><td colspan='7' style='text-align:center; padding:20px; color:#888;'>Sem dados.</td></tr>"; return; }
+
+        data.forEach(b => {
+            let statusBadge = '';
+            let actionBtn = '';
+
+            if (b.approval_status === 'PENDING') {
+                statusBadge = `<span class="badge badge-pendente">PENDENTE</span>`;
+                if(managerMode) {
+                    actionBtn = `<button class="btn-analyze" onclick="openApprovalModal('${b.sil}')">Analisar</button>`;
+                } else {
+                    actionBtn = `<span style="font-size:0.8rem; color:#f59e0b;">Em Análise</span>`;
+                }
+            } else if (b.approval_status === 'REJECTED') {
+                 statusBadge = `<span class="badge badge-inativo">REPROVADO</span>`;
+                 actionBtn = `<button class="btn-edit" onclick="openModal('${b.sil}')">Corrigir</button>`;
+            } else {
+                statusBadge = `<span class="badge badge-ativo">APROVADO</span>`;
+                actionBtn = `<button class="btn-edit" onclick="openModal('${b.sil}')">Editar</button>`;
+            }
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td><strong>${b.sil}</strong></td>
+                <td>${b.nome}</td>
+                <td>${b.cnpj}</td>
+                <td>${b.cidade}/${b.uf}</td>
+                <td><span class="badge ${b.status==='ATIVO'?'badge-ativo':'badge-inativo'}">${b.status}</span></td>
+                <td>${statusBadge}</td>
+                <td style="text-align:right">${actionBtn}</td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function toggleManagerMode() {
+        managerMode = !managerMode;
+        const btn = document.querySelector('.btn-manager');
+        if(managerMode) {
+            btn.style.background = "#f59e0b";
+            btn.innerHTML = "<span>✓</span> Modo Gestor Ativo";
+        } else {
+            btn.style.background = "#0f172a";
+            btn.innerHTML = "<span>★</span> Área do Gestor (Aprovações)";
+        }
+        renderTable();
+    }
+
+    // --- MODAL DE EDIÇÃO / CRIAÇÃO ---
+    function openNewModal() {
+        currentEditingSil = null; 
+        document.getElementById("modalTitle").innerText = "Cadastrar Nova Base";
+        document.querySelectorAll('input:not([readonly]), select, textarea').forEach(el => el.value = "");
+        
+        const readonlyFields = ["inp_razao", "inp_nome", "inp_cnpj", "inp_cep", "inp_logradouro", "inp_numero", "inp_complemento", "inp_bairro", "inp_cidade", "inp_uf", "inp_regiao"];
+        readonlyFields.forEach(f => document.getElementById(f).value = "");
+
+        document.getElementById("inp_status").value = "ATIVO";
+        document.getElementById("inp_fatexp").value = "NAO";
+        document.getElementById("inp_pcan").value = "NAO";
+        document.getElementById("inp_qnf").value = "NAO";
+        document.getElementById("sel_rec_dedicado").value = "";
+        
+        ["sel_tipo", "sel_fator", "sel_prazo", "sel_medicao"].forEach(id => { document.getElementById(id).value = "Selecione..."; });
+
+        document.getElementById("historyList").innerHTML = "<tr><td colspan='5'>Registro novo.</td></tr>";
+        document.getElementById("anexosList").innerHTML = "<tr><td colspan='3' style='text-align:center'>Nenhum anexo.</td></tr>";
+        
+        document.getElementById("inp_sil").readOnly = false;
+        document.getElementById("btnBuscar").style.display = "inline-block"; 
+        
+        document.getElementById("editModal").style.display = "flex";
+        switchTab('tab-dados');
+    }
+
+    function openModal(sil) {
+        currentEditingSil = sil; 
+        document.getElementById("modalTitle").innerText = "Editar Base: " + sil;
+        const base = basesData.find(b => b.sil === sil);
+        if(!base) return;
+
+        document.getElementById("inp_sil").readOnly = true;
+        document.getElementById("btnBuscar").style.display = "none"; 
+
+        setVal("inp_sil", base.sil);
+        setVal("inp_status", base.status);
+        setVal("inp_razao", base.razao);
+        setVal("inp_nome", base.nome);
+        setVal("inp_cnpj", base.cnpj);
+        setVal("inp_cep", base.cep);
+        setVal("inp_logradouro", base.logradouro);
+        setVal("inp_numero", base.numero);
+        setVal("inp_complemento", base.complemento);
+        setVal("inp_bairro", base.bairro);
+        setVal("inp_cidade", base.cidade);
+        setVal("inp_uf", base.uf);
+        setVal("inp_regiao", base.regiao);
+        setVal("inp_email", base.email);
+
+        const p = base.params || {};
+        setVal("inp_fatexp", p.fatexp || "NAO");
+        setVal("inp_pcan", p.pcan || "NAO");
+        setVal("inp_qnf", p.qnf || "NAO");
+        setVal("inp_vigencia", p.vigencia);
+        setVal("inp_diapag", p.diapag);
+
+        setVal("sel_tipo", p.tipo || "Selecione...");
+        setVal("sel_fator", p.fator || "Selecione...");
+        setVal("sel_prazo", p.prazo || "Selecione...");
+        setVal("sel_medicao", p.medicao || "Selecione...");
+        
+        setVal("inp_adv", p.adv);
+        setVal("inp_iss", p.iss);
+        setVal("sel_rec_dedicado", p.rec_dedicado || "");
+
+        setVal("inp_minimo", p.minimo);
+        setVal("inp_val_teto", p.val_teto);
+        setVal("inp_val_franquia", p.val_franquia);
+        setVal("inp_val_m3", p.val_m3);
+        setVal("inp_val_pallet", p.val_pallet);
+        setVal("inp_m3_ent", p.m3_ent);
+        setVal("inp_m3_sai", p.m3_sai);
+        setVal("inp_fat_pico_pal", p.fat_pico_pal);
+        setVal("inp_fat_m3_pico", p.fat_m3_pico);
+        setVal("inp_obs", p.obs);
+
+        renderHistory(base);
+        renderAnexos(base.anexos);
+        
+        document.getElementById("editModal").style.display = "flex";
+        switchTab('tab-dados');
+    }
+
+    function setVal(id, val) { 
+        const el = document.getElementById(id);
+        if(el) el.value = (val !== undefined && val !== null) ? val : ""; 
+    }
+
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        const btns = document.querySelectorAll('.tab-btn');
+        if(tabId==='tab-dados') btns[0].classList.add('active');
+        if(tabId==='tab-params') btns[1].classList.add('active');
+        if(tabId==='tab-anexos') btns[2].classList.add('active'); 
+        if(tabId==='tab-hist') btns[3].classList.add('active');
+    }
+
+    // --- SOLICITAR APROVAÇÃO ---
+    function requestApproval() {
+        const silInput = document.getElementById("inp_sil").value;
+        const razaoInput = document.getElementById("inp_razao").value;
+        if(!silInput || !razaoInput) { alert("Você precisa preencher ou buscar o Cód. SIL antes de salvar."); return; }
+
+        const formValues = {
+            sil: silInput,
+            nome: document.getElementById("inp_nome").value,
+            razao: razaoInput,
+            cnpj: document.getElementById("inp_cnpj").value,
+            cep: document.getElementById("inp_cep").value,
+            logradouro: document.getElementById("inp_logradouro").value,
+            numero: document.getElementById("inp_numero").value,
+            complemento: document.getElementById("inp_complemento").value,
+            bairro: document.getElementById("inp_bairro").value,
+            cidade: document.getElementById("inp_cidade").value,
+            uf: document.getElementById("inp_uf").value,
+            regiao: document.getElementById("inp_regiao").value,
+            email: document.getElementById("inp_email").value,
+            status: document.getElementById("inp_status").value,
+            params: {
+                fatexp: document.getElementById("inp_fatexp").value,
+                pcan: document.getElementById("inp_pcan").value,
+                qnf: document.getElementById("inp_qnf").value,
+                vigencia: document.getElementById("inp_vigencia").value,
+                diapag: document.getElementById("inp_diapag").value,
+                tipo: document.getElementById("sel_tipo").value,
+                fator: document.getElementById("sel_fator").value,
+                prazo: document.getElementById("sel_prazo").value,
+                medicao: document.getElementById("sel_medicao").value,
+                adv: document.getElementById("inp_adv").value,
+                iss: document.getElementById("inp_iss").value,
+                rec_dedicado: document.getElementById("sel_rec_dedicado").value,
+                minimo: document.getElementById("inp_minimo").value,
+                val_teto: document.getElementById("inp_val_teto").value,
+                val_franquia: document.getElementById("inp_val_franquia").value,
+                val_m3: document.getElementById("inp_val_m3").value,
+                val_pallet: document.getElementById("inp_val_pallet").value,
+                m3_ent: document.getElementById("inp_m3_ent").value,
+                m3_sai: document.getElementById("inp_m3_sai").value,
+                fat_pico_pal: document.getElementById("inp_fat_pico_pal").value,
+                fat_m3_pico: document.getElementById("inp_fat_m3_pico").value,
+                obs: document.getElementById("inp_obs").value
+            }
+        };
+
+        if(currentEditingSil === null) {
+            const novaBase = { 
+                ...formValues, 
+                approval_status: 'PENDING', 
+                pending_changes: formValues,
+                anexos: [], 
+                history: [{ data: new Date().toLocaleString(), user: "Operador", item: "Criação", from: "-", to: "Solicitado Aprovação" }] 
+            };
+            basesData.push(novaBase);
+        } else {
+            const base = basesData.find(b => b.sil === currentEditingSil);
+            base.approval_status = 'PENDING';
+            base.pending_changes = formValues; 
+            base.history.unshift({ data: new Date().toLocaleString(), user: "Operador", item: "Alteração", from: "Ativo", to: "Aguardando Aprovação" });
+        }
+
+        alert("Solicitação salva e enviada para o Gestor!");
+        closeModal('editModal');
+        renderTable();
+    }
+
+    // --- FLUXO DE GESTOR (APROVAÇÃO) ---
+    let approvingSil = null;
+
+    function openApprovalModal(sil) {
+        approvingSil = sil;
+        const base = basesData.find(b => b.sil === sil);
+        const pending = base.pending_changes;
+        
+        document.getElementById('rejectionContainer').style.display = 'none';
+        document.getElementById('mainApprovalButtons').style.display = 'flex';
+        document.getElementById('rejectReason').value = "";
+
+        const tbody = document.getElementById("approvalChangesList");
+        tbody.innerHTML = "";
+
+        const addRow = (label, oldVal, newVal) => {
+            let sOld = String(oldVal || "");
+            let sNew = String(newVal || "");
+            if(sOld !== sNew) {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `<td>${label}</td><td class="val-old">${oldVal || '-'}</td><td class="val-new">${newVal}</td>`;
+                tbody.appendChild(tr);
+            }
+        };
+
+        addRow("Email de Faturamento", base.email, pending.email);
+        addRow("Valor Teto", base.params?.val_teto, pending.params?.val_teto);
+        addRow("Ad Valorem (%)", base.params?.adv, pending.params?.adv);
+        addRow("ISS (%)", base.params?.iss, pending.params?.iss);
+        addRow("Recurso Dedicado", base.params?.rec_dedicado, pending.params?.rec_dedicado);
+
+        if(tbody.innerHTML === "") {
+            tbody.innerHTML = "<tr><td colspan='3'>Nova Base Cadastrada (Todos os campos são novos)</td></tr>";
+        }
+
+        document.getElementById("approvalModal").style.display = "flex";
+    }
+
+    function confirmApprovalAction() {
+        const base = basesData.find(b => b.sil === approvingSil);
+        Object.assign(base, base.pending_changes); 
+        base.params = base.pending_changes.params; 
+        base.pending_changes = null;
+        base.approval_status = "APPROVED";
+        base.history.unshift({ data: new Date().toLocaleString(), user: "Gestor", item: "Aprovação", from: "Pendente", to: "Aprovado" });
+
+        alert("Base aprovada com sucesso!");
+        closeModal('approvalModal');
+        renderTable();
+    }
+
+    function startRejectFlow() {
+        document.getElementById('mainApprovalButtons').style.display = 'none';
+        document.getElementById('rejectionContainer').style.display = 'block';
+    }
+
+    function cancelReject() {
+        document.getElementById('rejectionContainer').style.display = 'none';
+        document.getElementById('mainApprovalButtons').style.display = 'flex';
+    }
+
+    function confirmRejectionAction() {
+        const reason = document.getElementById('rejectReason').value.trim();
+        if(!reason) { alert("Erro: O motivo da reprovação é obrigatório."); return; }
+
+        const base = basesData.find(b => b.sil === approvingSil);
+        base.approval_status = "REJECTED";
+        base.history.unshift({ data: new Date().toLocaleString(), user: "Gestor", item: "Reprovação", from: "Pendente", to: "Reprovado ("+reason+")" });
+
+        alert("Solicitação reprovada.");
+        closeModal('approvalModal');
+        renderTable();
+    }
+
+    // Filtro da Tabela Principal
+    function filterTable() {
+        const termId = document.getElementById("filterId").value.toLowerCase();
+        const termCnpj = document.getElementById("filterCnpj").value.toLowerCase();
+        const termNome = document.getElementById("filterNome").value.toLowerCase();
+        const filtered = basesData.filter(b => {
+            return b.sil.toLowerCase().includes(termId) && b.cnpj.toLowerCase().includes(termCnpj) && (b.nome.toLowerCase().includes(termNome) || b.razao.toLowerCase().includes(termNome));
+        });
+        renderTable(filtered);
+    }
+    
+    // Renderização das abas de histórico e anexos
+    function renderHistory(base) {
+        const tbody = document.getElementById("historyList"); tbody.innerHTML = "";
+        (base.history || []).forEach(h => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td style="color:#64748b; font-size:0.85em">${h.data}</td><td><strong>${h.user}</strong></td><td>${h.item}</td><td style="color:#ef4444">${h.from}</td><td style="color:#166534">${h.to}</td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderAnexos(anexos = []) {
+        const tbody = document.getElementById("anexosList"); tbody.innerHTML = "";
+        if (anexos.length === 0) {
+            tbody.innerHTML = "<tr><td colspan='3' style='text-align:center; color:#888;'>Nenhum documento anexado.</td></tr>";
+            return;
+        }
+        anexos.forEach(a => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td><strong>${a.nome}</strong></td>
+                <td style="color:#64748b;">${a.data}</td>
+                <td><button class="btn-download">Download</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+</script>
+</body>
+</html>
